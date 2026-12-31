@@ -7,7 +7,7 @@
 const TTL = 60 * 60;            // cache for 1 hour (yields and COT change once a day / once a week)
 
 export async function onRequest(context) {
-  const cache = caches.default, key = new Request(new URL("/api/macro?v=1", context.request.url).toString());
+  const cache = caches.default, key = new Request(new URL("/api/macro?v=1&k=" + (context.env.MASSIVE_KEY ? "1" : "0"), context.request.url).toString());
   const hit = await cache.match(key); if (hit) return hit;
   const out = { status: "", newsStatus: "", y2: [], y10: [], y3m: [], be10: [], gld: [], gldVol: [], gdx: [], cotNet: [], cotOi: [], news: [] };
   const notes = [], key_ = context.env.MASSIVE_KEY;
