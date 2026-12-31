@@ -16,14 +16,14 @@ Rules: Gregory T. Weldon, *Gold Trading Boot Camp* (2007), and the Gold Trading 
 | `csharp-harness/` | Backtest, scenario and parity harness for the C# engine, with results. |
 | `test/` | Parity test (TypeScript vs C#: 14,928 checkpoints, 0 differences), next-hour test, and a test host that speaks the real SDK protocol. |
 
-## Deploy (Cloudflare Pages, free)
-1. Cloudflare dashboard -> **Workers & Pages** -> **Create** -> **Pages** -> **Connect to Git** -> pick this repository.
-2. Build settings: framework **None**, build command **(leave empty)**, output directory **public**. Save and deploy.
-3. **Settings -> Environment variables** (Production): add `MASSIVE_KEY` = your Massive API key, type **Secret**. Redeploy.
-4. Open `https://<your-project>.pages.dev/api/macro` - you should see JSON with yields and COT.
+## Deploy (Cloudflare Workers, free)
+The repo deploys as a Cloudflare Worker with static assets (`wrangler.jsonc`, `worker/index.js`).
+1. Cloudflare -> **Workers & Pages** -> **Create** -> **Import a repository** -> pick this repository. Defaults are fine (deploy command `npx wrangler deploy`).
+2. Worker -> **Settings -> Variables and Secrets** -> add `MASSIVE_KEY` (type **Secret**) = your Massive API key.
+3. Open `https://gold-command-center.<your-subdomain>.workers.dev/api/macro` - you should see JSON.
 
 ## Add it to cTrader
-cTrader Web, Windows or Mac -> **Algo** -> **Plugins** -> **New** -> web-based plugin -> paste `https://<your-project>.pages.dev`
+cTrader Web, Windows or Mac -> **Algo** -> **Plugins** -> **New** -> web-based plugin -> paste `https://gold-command-center.<your-subdomain>.workers.dev`
 -> choose where it appears (e.g. a separate window / the side panel / the mobile plugin bar) -> build and enable.
 With cloud sync on, it appears in all your cTrader apps signed in with the same cTrader ID.
 
