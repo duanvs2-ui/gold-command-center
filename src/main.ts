@@ -40,6 +40,14 @@ async function loadMacro() {
 function ds(name: string, rows: [string, number][] | undefined, fr: Freshness): DailySeries | null {
   if (!rows || rows.length === 0) return null; const s = new DailySeries(name, fr); for (const [d, v] of rows) if (Number.isFinite(v)) s.set(Date.parse(d + "T00:00:00Z"), v); return s;
 }
+/** Massive publishes 10-year breakeven inflation monthly; carry the latest monthly value onto each daily yield date (up to 70 days, since each month is published with a lag) so the real-yield factor can be computed. */
+function fillMonthly(be: DailySeries | null, onto: DailySeries | null | undefined): DailySeries | null {
+  if (!be || !onto || be.count === 0) return be;
+  const out = new DailySeries(be.Name, be.Fresh); let j = -1;
+  for (const k of onto.keys) { while (j + 1 < be.keys.length && be.keys[j + 1] <= k) j++; if (j >= 0 && k - be.keys[j] <= 70 * 86400000) out.set(k, be.vals[j]); }
+  return out;
+}
+
 function macroData(now: number): MacroData {
   const m: MacroData = { NowUtc: now };
   m.Gold = live.dailySeries("gold", "Gold");
@@ -54,7 +62,7 @@ function macroData(now: number): MacroData {
   m.GoldEur = inCcy("EURUSD", true); m.GoldJpy = inCcy("USDJPY", false); m.GoldZar = inCcy("USDZAR", false);
   if (macro) {
     m.Y2 = ds("US 2-year", macro.y2, Freshness.Daily); m.Y10 = ds("US 10-year", macro.y10, Freshness.Daily); m.Y3m = ds("US 3-month", macro.y3m, Freshness.Daily);
-    m.Breakeven10 = ds("Breakeven 10y", macro.be10, Freshness.Daily); m.Gld = ds("GLD", macro.gld, Freshness.Daily); m.GldVolume = ds("GLD volume", macro.gldVol, Freshness.Daily);
+    m.Breakeven10 = fillMonthly(ds("Breakeven 10y", macro.be10, Freshness.Daily), m.Y10); m.Gld = ds("GLD", macro.gld, Freshness.Daily); m.GldVolume = ds("GLD volume", macro.gldVol, Freshness.Daily);
     m.Miners = ds("GDX", macro.gdx, Freshness.Daily); m.CotNetSpec = ds("COT net", macro.cotNet, Freshness.Weekly); m.CotOi = ds("COT OI", macro.cotOi, Freshness.Weekly);
   }
   return m;
