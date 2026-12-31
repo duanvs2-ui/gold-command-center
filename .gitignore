@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+test/host/host.js
+test/host/data.json

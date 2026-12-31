@@ -1,0 +1,13 @@
+{
+  "name": "gold-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gold Command Center - XAU/USD decision-support dashboard for cTrader (web-based plugin). Never places trades.",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --minify --target=es2019 --outfile=public/app.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:host": "esbuild test/host/host.ts --bundle --outfile=test/host/host.js"
+  },
+  "dependencies": { "@spotware-web-team/sdk": "2.1.6", "@spotware-web-team/sdk-external-api": "2.0.1", "rxjs": "^7.8.1" },
+  "devDependencies": { "esbuild": "^0.24.0", "typescript": "^5.6.0" }
+}
